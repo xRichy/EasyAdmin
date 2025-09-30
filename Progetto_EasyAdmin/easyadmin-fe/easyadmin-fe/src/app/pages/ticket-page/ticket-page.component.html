@@ -1,0 +1,17 @@
+<div class="flex h-screen bg-gray-600 text-white">
+    <!-- Sidebar -->
+    <div class="p-5">
+        <app-side-bar />
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-5">
+        <div class="card h-[95%] overflow-hidden px-4">
+            @if (!isTicketSelected) {
+            <app-ticket-table (openTicketSection)="toggleTicketSelected($event)" />
+            } @else {
+            <app-ticket-chat [ticket]="selectedTicket" (backToTable)="toggleTicketSelected(null)" />
+            }
+        </div>
+    </main>
+</div>

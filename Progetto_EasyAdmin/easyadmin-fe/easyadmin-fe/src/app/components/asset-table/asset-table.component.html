@@ -1,0 +1,454 @@
+@if (userRole === "admin" || userRole === "superadmin") {
+<div class=" h-full w-full flex flex-col">
+    <div class="grow-0 container justify-between flex flex-row">
+        <h2 class="text-3xl font-semibold mb-4">Assets:</h2>
+        @if(userRole === "superadmin"){
+        <p-button label="Crea Asset" [outlined]="false" severity="info" (click)="displayCreateAssetDialog= true" />
+        }
+
+
+    </div>
+
+    <!-- Filtri -->
+    @if(userRole === 'superadmin'){
+    <div class="grow-0 flex flex-row justify-between mb-3 bg-gray-600 rounded-2xl py-2 px-5">
+
+        <p-button label="Aggiungi Filtro" [outlined]="true" (click)="displayFilterDialog = true" />
+
+        <div class="w-[75%] rounded-2xl bg-gray-700 flex flex-row">
+            @for (filter of filters; track filter.label){
+            @if (filter.value != null && filter.value!= "") {
+            <div
+                class="flex flex-row h-[90%] mx-1 rounded-2xl bg-gray-600 content-center items-center min-w self-center px-2">
+                <p class="text-center text-sm"> {{filter.placeholder }} : {{ filter.op === "date" ?
+                    formatStringToDDMMYYYY(filter.value):
+                    filter.value }}</p>
+                <p-button icon="pi pi-times" [text]="true" severity="secondary" (click)="removeFilter(filter.label)" />
+            </div>
+            }
+
+            }
+
+        </div>
+
+        <p-button label="Rimuovi" [outlined]="false" severity="warn" (click)="resetFilters()" />
+
+    </div>
+    }
+    <!-- Tabella -->
+    <div class="grow overflow-auto">
+        <p-table #dt [value]="assets" dataKey="asset.id" [lazy]="true" [paginator]="true" paginatorPosition="bottom"
+            [loading]="loading" [lazyLoadOnInit]="true" (onLazyLoad)="loadUsersLazy($event)"
+            [totalRecords]="totalRecords" [rows]="10" [rowsPerPageOptions]="[10, 15, 25]" [scrollable]=" true"
+            scrollHeight="flex" scrollDirection="vertical"
+            [styleClass]="'p-datatable-sm p-datatable-gridlines rounded-2xl overflow-hidden'"
+            [tableStyle]="{'border-radius': '25%', 'height':'fit' }" appendTo="body">
+
+            <ng-template pTemplate="header">
+                <tr>
+                    <th class="text-center text-sm" style="width: 5%;">ID</th>
+                    <th class="text-center text-sm" style="width: 15%;">Nome</th>
+                    <th class="text-center text-sm" style="width: 10%;">Tipo </th>
+                    <th class="text-center text-sm" style="width: 10%;">Brand</th>
+                    <th class="text-center text-sm" style="width: 10%;">Utente</th>
+                    <th class="text-center text-sm" style="width: 5%;">Stato</th>
+                    <th class="text-center text-sm" style="width: 10%;">Data acquisto</th>
+                    <th class="text-center text-sm" style="width: 10%;">Data guasto</th>
+                    <th class="text-center text-sm" style="width: 10%;">Data assegnazione</th>
+                    <th class="text-center text-sm" style="width: 15%;">Operazioni</th>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-asset>
+                <tr>
+                    <td class="text-center text-sm">{{ asset?.asset.id }}</td>
+                    <td class="text-center text-sm">{{ asset?.asset.name }}</td>
+                    <td class="text-center text-sm">{{ asset?.asset.type }}</td>
+                    <td class="text-center text-sm">{{ asset?.asset.brand }}</td>
+
+
+                    <td class="text-center text-sm">
+                        @if(asset.user){
+                        <p class="text-center text-sm cursor-pointer hover:text-blue-300" (click)="op.toggle($event)">
+                            {{ asset.user ? asset?.user.email : "Utente non trovato ("+asset.asset.fkIdUser+")"}}
+                        </p>
+
+                        <p-popover #op>
+                            <div class="flex items-center gap-3 p-3 card">
+                                <img [src]="asset.user.imageUrl" class="w-12 h-12 rounded-full shadow-md" />
+                                <div class="flex flex-col text-left">
+                                    <span class="font-semibold text-gray-900 dark:text-white">{{ asset.user.name
+                                        }} {{
+                                        asset.user.surname }}</span>
+                                    <span class="text-gray-400 text-sm">{{ asset.user.email }}</span>
+                                    <span class="text-gray-400 text-sm">{{ asset.user.phone }}</span>
+                                    @if (asset.user != null) {
+                                    <p-tag [value]="asset.user.role" [severity]="getSeverityTicket(asset.user.role)"
+                                        [rounded]="true"></p-tag>
+                                    }
+
+                                </div>
+                            </div>
+                        </p-popover>
+                        }@else {
+                        <p class="text-center text-sm italic text-gray-400">Utente non assegnato</p>
+                        }
+
+
+                    </td>
+
+
+                    <td class="text-center text-sm">
+                        @if (asset.asset.status === "IN_MANUTENZIONE") {
+                        <p-badge value="" badgeSize="small" pTooltip="IN MANUTENZIONE" tooltipPosition="top"
+                            [severity]="getSeverityAsset(asset.asset.status)" />
+                        }@else {
+                        <p-badge value="" badgeSize="small" pTooltip="{{ asset.asset.status }}" tooltipPosition="top"
+                            [severity]="getSeverityAsset(asset.asset.status)" />
+                        }
+
+                    </td>
+
+                    <td class="text-center text-sm">{{ formatDateString(asset?.asset.purchaseDate)}}</td>
+                    <td class="text-center text-sm">
+                        @if (asset.asset.failureDate) {
+                        {{ formatDateString(asset?.asset.failureDate) }}
+                        }@else {
+                        <p class="text-center text-sm italic text-gray-400">Nessun guasto</p>
+                        }
+                    </td>
+                    <td class="text-center text-sm">
+                        @if (asset.asset.userAssignmentDate) {
+                        {{ formatDateString(asset?.asset.userAssignmentDate) }}
+                        }@else {
+                        <p class="text-center text-sm italic text-gray-400">Nessuna data assegnazione</p>
+                        }
+                    </td>
+
+                    <td class="flex flex-row justify-center items-center gap-1">
+                        <button pButton icon="pi pi-ticket" severity="warn" class="" [rounded]="true" [outlined]="true"
+                            (click)="openTicket(asset.asset)"></button>
+                        @if(userRole === "superadmin"){
+                        <button pButton icon="pi pi-pencil" severity="info" class="" [rounded]="true" [outlined]="true"
+                            (click)="editAsset(asset.asset)"></button>
+                        <button pButton icon="pi pi-trash" severity="danger" class="" [rounded]="true" [outlined]="true"
+                            rounded (click)="deleteAsset(asset.asset)"></button>
+                        }
+                    </td>
+
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="10" class="text-center">Nessun asset trovato</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+
+    <!-- Contenitore per la paginazione
+    <div class="pagination-container rounded-2xl">
+        <p-paginator [first]="1" [rows]="10" [totalRecords]="totalRecords" (onPageChange)="onPageChange($event)"
+            [rowsPerPageOptions]="[10, 15, 25]"></p-paginator>
+    </div> -->
+
+</div>
+
+<!-- Modale Crea -->
+<p-dialog [(visible)]="displayCreateAssetDialog" [modal]="true" header="Crea Asset" appendTo="body" [closable]="true">
+    <ng-template #header>
+        <div class="flex items-center gap-2">
+            <i class="pi pi-box text-blue-500 text-2xl"></i>
+            <span class="text-xl font-semibold text-gray-800 dark:text-gray-200"> Crea Nuovo Asset </span>
+        </div>
+    </ng-template>
+
+    <div class="grid grid-cols-2 gap-4 p-4">
+        <div class="flex flex-col">
+            <label for="name" class="font-semibold mb-1">Nome:</label>
+            <input pInputText id="name" class="p-inputtext w-full" [(ngModel)]="newAsset.name" />
+        </div>
+
+        <div class="flex flex-col">
+            <label for="type" class="font-semibold mb-1">Tipo:</label>
+            <input pInputText id="type" class="p-inputtext w-full" [(ngModel)]="newAsset.type" />
+        </div>
+
+        <div class="flex flex-col">
+            <label for="brand" class="font-semibold mb-1">Brand:</label>
+            <input pInputText id="brand" class="p-inputtext w-full" [(ngModel)]="newAsset.brand" />
+        </div>
+
+        <div class="flex flex-col">
+            <label for="fkIdUser" class="font-semibold mb-1">Utente:</label>
+            <p-select id="editFkIdUser" [options]="allUsers" [(ngModel)]="newAsset.fkIdUser" [filter]="true"
+                filterBy="email" optionValue="id" [showClear]="true" placeholder="Utente" class="w-full"
+                appendTo="body">
+                <ng-template #selectedItem let-selectedOption>
+                    <div class="flex items-center gap-2">
+                        <div>{{ selectedOption!.email }}</div>
+                    </div>
+                </ng-template>
+
+                <ng-template let-option #item>
+                    <div class="flex items-center gap-2">
+                        <div>{{ option.email }}</div>
+                    </div>
+                </ng-template>
+            </p-select>
+        </div>
+        <div class="flex flex-col">
+            <label for="status" class="font-semibold mb-1">Stato:</label>
+            <p-select id="status" [options]="statuses" [(ngModel)]="newAsset.status" placeholder="Seleziona uno stato"
+                class="w-full" appendTo="body">
+            </p-select>
+
+        </div>
+
+        <div class="flex flex-col">
+            <label for="purchaseDate" class="font-semibold mb-1">Data Acquisto:</label>
+            <p-datepicker id="purchaseDate" [(ngModel)]="newAsset.purchaseDate" [showIcon]="true" dateFormat="dd/mm/yy"
+                class="w-full" appendTo="body">
+            </p-datepicker>
+        </div>
+
+        <div class="flex flex-col">
+            <label for="failureDate" class="font-semibold mb-1">Data Guasto:</label>
+            <p-datepicker id="failureDate" [(ngModel)]="newAsset.failureDate" [showIcon]="true" dateFormat="dd/mm/yy"
+                class="w-full" appendTo="body">
+            </p-datepicker>
+        </div>
+
+        <div class="flex flex-col">
+            <label for="userAssignmentDate" class="font-semibold mb-1">Data Assegnazione:</label>
+            <p-datepicker id="userAssignmentDate" [(ngModel)]="newAsset.userAssignmentDate" [showIcon]="true"
+                dateFormat="dd/mm/yy" class="w-full" appendTo="body">
+            </p-datepicker>
+        </div>
+
+    </div>
+
+    <ng-template #footer>
+        <div class="flex justify-end gap-4">
+            <p-button label="Annulla" icon="pi pi-times" [text]="true" severity="secondary"
+                (click)="displayCreateAssetDialog = false" [disabled]="loadingModal" />
+            <p-button *ngIf="!loadingModal" label="Salva" icon="pi pi-check" severity="success"
+                (click)="createAsset()" />
+            <p-button *ngIf="loadingModal" label="Creazione..." icon="pi pi-spin pi-spinner" severity="secondary"
+                disabled />
+        </div>
+    </ng-template>
+
+    <p-message *ngIf="errorMessage" severity="error" icon="pi pi-times-circle" styleClass="mb-2">
+        {{ errorMessage }}
+    </p-message>
+</p-dialog>
+
+
+<!-- Modale Modifica -->
+<p-dialog [(visible)]="displayEditDialog" [modal]="true" header="Modifica Asset" appendTo="body" [closable]="true">
+    <ng-template #header>
+        <div class="flex items-center gap-2">
+            <i class="pi pi-pencil text-blue-500 text-2xl"></i>
+            <span class="text-xl font-semibold text-gray-800 dark:text-gray-200"> Modifica Asset </span>
+        </div>
+    </ng-template>
+
+    <div class="grid grid-cols-2 gap-4 p-4">
+        <div class="flex flex-col">
+            <label for="editName" class="font-semibold mb-1">Nome:</label>
+            <input pInputText id="editName" class="p-inputtext w-full" [(ngModel)]="selectedAsset.name" />
+        </div>
+
+        <div class="flex flex-col">
+            <label for="editType" class="font-semibold mb-1">Tipo:</label>
+            <input pInputText id="editType" class="p-inputtext w-full" [(ngModel)]="selectedAsset.type" />
+        </div>
+
+        <div class="flex flex-col">
+            <label for="editBrand" class="font-semibold mb-1">Brand:</label>
+            <input pInputText id="editBrand" class="p-inputtext w-full" [(ngModel)]="selectedAsset.brand" />
+        </div>
+
+        <div class="flex flex-col">
+            <label for="editFkIdUser" class="font-semibold mb-1">Utente:</label>
+            <p-select id="editFkIdUser" [options]="allUsers" [(ngModel)]="selectedAsset.fkIdUser" [filter]="true"
+                filterBy="email" optionValue="id" [showClear]="true" placeholder="Utente" class="w-full"
+                appendTo="body">
+                <ng-template #selectedItem let-selectedOption>
+                    <div class="flex items-center gap-2">
+                        <div>{{ selectedOption!.email }}</div>
+                    </div>
+                </ng-template>
+                <ng-template let-option #item>
+                    <div class="flex items-center gap-2">
+                        <div>{{ option.email }}</div>
+                    </div>
+                </ng-template>
+            </p-select>
+        </div>
+
+        <div class="flex flex-col">
+            <label for="editStatus" class="font-semibold mb-1">Stato:</label>
+            <p-select id="editStatus" [options]="statuses" [(ngModel)]="selectedAsset.status"
+                placeholder="Seleziona uno stato" class="w-full" appendTo="body">
+            </p-select>
+        </div>
+
+        <div class="flex flex-col">
+            <label for="editPurchaseDate" class="font-semibold mb-1">Data Acquisto:</label>
+            <p-datepicker [(ngModel)]="selectedAsset.purchaseDate" [showIcon]="true" dateFormat="dd/mm/yy"
+                inputStyleClass="w-full" class="w-full p-calendar-w-full" appendTo="body">
+            </p-datepicker>
+        </div>
+
+        <div class="flex flex-col">
+            <label for="editFailureDate" class="font-semibold mb-1">Data Guasto:</label>
+            <p-datepicker id="editFailureDate" [(ngModel)]="selectedAsset.failureDate" [showIcon]="true"
+                dateFormat="dd/mm/yy" class="w-full p-calendar-w-full" appendTo="body">
+            </p-datepicker>
+        </div>
+
+        <div class="flex flex-col">
+            <label for="editUserAssignmentDate" class="font-semibold mb-1">Data Assegnazione:</label>
+            <p-datepicker id="editUserAssignmentDate" [(ngModel)]="selectedAsset.userAssignmentDate" [showIcon]="true"
+                dateFormat="dd/mm/yy" class="w-full p-calendar-w-full" appendTo="body">
+            </p-datepicker>
+        </div>
+
+    </div>
+
+    <ng-template #footer>
+        <div class="flex justify-end gap-4">
+            <p-button label="Annulla" icon="pi pi-times" [text]="true" severity="secondary"
+                (click)="displayEditDialog = false" [disabled]="loadingModal" />
+            <p-button *ngIf="!loadingModal" label="Salva" icon="pi pi-check" severity="success"
+                (click)="updateAsset()" />
+
+            <p-button *ngIf="loadingModal" label="Salvataggio..." icon="pi pi-spin pi-spinner" severity="secondary"
+                disabled />
+        </div>
+    </ng-template>
+</p-dialog>
+
+
+<!-- Modale elimina Asset -->
+<p-dialog [(visible)]="displayDeleteDialog" [modal]="true" header="Conferma Eliminazione" appendTo="body"
+    [closable]="true">
+    <ng-template #header>
+        <div class="flex items-center gap-2">
+            <i class="pi pi-trash text-red-500 text-2xl"></i>
+            <span class="text-xl font-semibold text-gray-800 dark:text-gray-200"> Eliminazione Asset </span>
+        </div>
+    </ng-template>
+
+    <div class="p-4 text-center">
+        <p class="text-lg font-semibold">Sei sicuro di voler eliminare questo asset?</p>
+        <p class="text-gray-500">{{ selectedAsset.name }} (ID: {{ selectedAsset.id }})</p>
+    </div>
+
+    <ng-template #footer>
+        <div class="flex justify-end gap-4">
+            <p-button label="Annulla" icon="pi pi-times" [text]="true" severity="secondary"
+                (click)="displayDeleteDialog = false" [disabled]="loadingModal" />
+            <p-button *ngIf="!loadingModal" label="Elimina" icon="pi pi-trash" severity="danger"
+                (click)="confirmDelete()" />
+
+            <p-button *ngIf="loadingModal" label="Eliminazione..." icon="pi pi-spin pi-spinner" severity="secondary"
+                disabled />
+        </div>
+    </ng-template>
+</p-dialog>
+
+
+<!-- Modale Filtra Asset -->
+<p-dialog [(visible)]="displayFilterDialog" [modal]="true" header="Filtra Asset" appendTo="body" [closable]="true">
+    <ng-template #header>
+        <div class="flex items-center gap-2">
+            <i class="pi pi-filter text-blue-500 text-2xl"></i>
+            <span class="text-xl font-semibold text-gray-800 dark:text-gray-200"> Filtra Asset </span>
+        </div>
+    </ng-template>
+
+    <div class="grid grid-cols-2 gap-4 p-4">
+
+        @for (filter of filters; track filter.label) {
+        <div class="flex flex-col">
+            <label for={{filter.label}} class="font-semibold mb-1">{{filter.placeholder}}:</label>
+            @switch (filter.op) {
+            @case ("text") {
+
+            <input pInputText id={{filter.label}} class="p-inputtext w-full" [(ngModel)]="filter.value" />
+
+            }
+            @case ("select") {
+
+            <p-select id={{filter.label}} [options]="statuses" [(ngModel)]="filter.value"
+                placeholder={{filter.placeholder}} class="w-full" appendTo="body">
+            </p-select>
+
+            }
+            @case ("date") {
+            <p-datepicker id={{filter.label}} [(ngModel)]="filter.value" [showIcon]="true" dateFormat="dd/mm/yy"
+                class="w-full" appendTo="body">
+            </p-datepicker>
+            }
+            }
+        </div>
+
+        }
+
+    </div>
+
+    <ng-template #footer>
+        <div class="flex justify-end gap-4">
+            <p-button label="Annulla" icon="pi pi-times" [text]="true" severity="secondary"
+                (click)="displayOpenTicketDialog = false" [disabled]="loadingModal" />
+            <p-button *ngIf="!loadingModal" label="Filtra" icon="pi pi-check" severity="success"
+                (click)="filterAsset()" />
+            <p-button *ngIf="loadingModal" label="Filtro..." icon="pi pi-spin pi-spinner" severity="secondary"
+                disabled />
+        </div>
+    </ng-template>
+</p-dialog>
+
+
+<!-- Modale apertura Ticket -->
+<p-dialog [(visible)]="displayOpenTicketDialog" [modal]="true" header="Apri Ticket" appendTo="body" [closable]="true">
+    <ng-template #header>
+        <div class="flex items-center gap-2">
+            <i class="pi pi-ticket text-yellow-500 text-2xl"></i>
+            <span class="text-xl font-semibold text-gray-800 dark:text-gray-200"> Apri un Ticket </span>
+        </div>
+    </ng-template>
+
+    <div class="p-4">
+        <p-message *ngIf="errorMessageTicket" severity="error" icon="pi pi-times-circle" styleClass="mb-2">
+            {{ errorMessageTicket }}
+        </p-message>
+
+        <label for="ticketName" class="font-semibold">Nome:</label>
+        <input pInputText id="ticketName" class="p-inputtext w-full mb-3 mt-2" [(ngModel)]="ticketName" />
+        <label for="ticketDescription" class="font-semibold mb-1">Descrizione del Problema:</label>
+        <textarea id="ticketDescription" pInputTextarea [(ngModel)]="ticketDescription" class="w-full h-40 p-2"
+            placeholder="Descrivi il problema in dettaglio..."></textarea>
+    </div>
+
+    <ng-template #footer>
+        <div class="flex justify-end gap-4">
+            <p-button label="Annulla" icon="pi pi-times" [text]="true" severity="secondary"
+                (click)="displayOpenTicketDialog = false" [disabled]="loadingModal" />
+            <p-button *ngIf="!loadingModal" label="Invia Ticket" icon="pi pi-check" severity="warn"
+                (click)="submitTicket()" />
+            <p-button *ngIf="loadingModal" label="Creazione..." icon="pi pi-spin pi-spinner" severity="secondary"
+                disabled />
+        </div>
+    </ng-template>
+</p-dialog>
+
+
+<p-toast></p-toast>
+}@else {
+<p>SONO EMPLOYEE</p>
+}

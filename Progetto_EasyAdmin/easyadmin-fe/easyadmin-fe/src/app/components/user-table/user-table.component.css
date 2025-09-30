@@ -1,0 +1,98 @@
+.card {
+    background: #101828;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.p-datatable {
+    background: #4A5565 !important;
+    color: #ffffff !important;
+    border-radius: 8px;
+}
+
+th {
+    background: #647288 !important;
+    color: #ffffff;
+    text-align: left;
+    padding: 10px;
+}
+
+tbody tr:hover {
+    background: #a7b0e9 !important;
+}
+
+td {
+    background: #4A5565;
+    padding: 12px;
+}
+
+.text-center {
+    text-align: center;
+}
+
+
+.tag-role {
+    margin-bottom: 0rem !important;
+}
+
+.p-datepicker {
+    width: 100% !important;
+    max-width: none !important;
+}
+
+
+
+
+
+/* Rendi il componente radice alto 100% per far funzionare h-full interno */
+:host {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    /* Evita doppio scrollbar sulla pagina */
+}
+
+/* Stili per migliorare la tabella scrollabile con header fisso */
+:host ::ng-deep .p-datatable-scrollable .p-datatable-thead>tr>th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    /* Background per sovrapporre il contenuto scrollabile, deve corrispondere al tuo tema */
+    background-color: #374151;
+    /* Esempio bg-gray-700 */
+}
+
+/* Stili per la tabella scrollabile con VirtualScroll (se lo usi) */
+:host ::ng-deep .p-datatable-virtual-scrollable-body {
+    /* Stili specifici se usi virtualScroll */
+}
+
+/* Miglioramento visibilità focus sui bottoni */
+:host ::ng-deep .p-button:focus {
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+    /* Esempio blu */
+}
+
+/* Nascondi scrollbar se preferito (Tailwind scrollbar-hidden lo fa già) */
+/*
+  :host ::ng-deep .p-datatable-scrollable .p-datatable-wrapper::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+  :host ::ng-deep .p-datatable-scrollable .p-datatable-wrapper {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  } */
+
+/* Aggiusta padding nel dialog dei filtri se necessario */
+:host ::ng-deep .p-dialog .p-dialog-content {
+    padding-bottom: 0.5rem;
+    /* Riduci padding inferiore di default se serve */
+}
+
+/* Stili opzionali per i tag dei filtri attivi */
+.p-tag.p-tag-rounded {
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+}

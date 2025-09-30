@@ -1,0 +1,19 @@
+<div class="flex h-screen bg-gray-600 text-white">
+    <!-- Sidebar -->
+    <div class="p-5">
+        <app-side-bar />
+    </div>
+
+
+    <!-- Main Content -->
+    <main class="flex-1 p-5">
+        <div class="card h-[95%] overflow-hidden px-4">
+            @if(userRole === "admin"){
+            <app-user-table />
+            }@else {
+            <app-my-profile [userId]="userId" />
+            }
+        </div>
+
+    </main>
+</div>

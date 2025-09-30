@@ -1,0 +1,52 @@
+<div class="min-h-screen flex items-center justify-center bg-gray-700">
+    <div class="card bg-gray-800 text-white rounded-2xl shadow-lg overflow-hidden max-w-4xl w-full">
+        <div class="flex flex-col md:flex-row">
+
+            <!-- Immagine -->
+            <div class="w-full md:w-6/12 flex items-center justify-center py-6 px-4 ml-1">
+                <img src="https://wallpapersok.com/images/hd/4k-minimalist-dark-dunes-mnae2igz3tko386d.jpg"
+                    alt="Dark Dunes" class="w-full h-full object-cover rounded-lg" />
+            </div>
+
+            <!-- Divider -->
+            <div class="flex items-center justify-center">
+                <p-divider layout="vertical" class="hidden md:flex text-white"></p-divider>
+            </div>
+
+            <!-- Form Login -->
+            <div class="w-full md:w-6/12 flex flex-col items-center justify-center gap-5 py-8 px-6">
+                <div class="flex items-center gap-3 mb-4 rounded-2xl bg-gray-900 p-4">
+                    <img src="assets/logo-icon.png" alt="EasyAdmin Logo" class="h-10 w-auto object-contain" />
+                    <span class="text-3xl font-medium">EasyAdmin</span>
+                </div>
+
+                <!-- Messaggio di errore -->
+                <p-message *ngIf="errorMessage" severity="error" text="{{ errorMessage }}"></p-message>
+
+                <!-- Email -->
+                <div class="flex flex-col gap-3 w-full mt-6">
+                    <label for="username" class="text-lg font-medium">Email</label>
+                    <input pInputText id="username" type="text" [(ngModel)]="email"
+                        class="p-inputtext w-full rounded-lg border-2 border-gray-600 bg-gray-700 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500 py-2 px-3" />
+                </div>
+
+                <!-- Password -->
+                <div class="flex flex-col gap-3 w-full">
+                    <label for="password" class="text-lg font-medium">Password</label>
+                    <input pInputText id="password" type="password" [(ngModel)]="password"
+                        class="p-inputtext w-full rounded-lg border-2 border-gray-600 bg-gray-700 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500 py-2 px-3" />
+                </div>
+
+                <!-- Bottone Login -->
+                <div class="flex justify-center w-full mt-6">
+                    <p-button *ngIf="!loading" label="Login" icon="pi pi-sign-in" iconPos="left" severity="info"
+                        (onClick)="onLogin()" class="w-full max-w-xs p-button-rounded flex justify-center text-white" />
+                    <p-button *ngIf="loading" label="Login..." icon="pi pi-spin pi-spinner" iconPos="left"
+                        severity="info" (onClick)="onLogin()"
+                        class="w-full max-w-xs p-button-rounded flex justify-center text-white" />
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

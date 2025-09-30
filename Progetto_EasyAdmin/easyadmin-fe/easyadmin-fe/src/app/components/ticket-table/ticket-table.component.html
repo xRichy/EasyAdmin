@@ -1,0 +1,574 @@
+<div class=" h-full w-full flex flex-col">
+    <div class="grow-0 container justify-between flex flex-row">
+        <h2 class="text-3xl font-semibold mb-4">{{ userRole === 'admin' ? "Tickets:": "I miei Tickets:"}}</h2>
+        @if(userRole === 'admin'){
+        <p-button label="Crea Ticket" [outlined]="false" severity="info" (click)="displayCreateDialog= true" />
+        }
+    </div>
+
+    <!-- Filtri -->
+    @if(userRole === 'admin'){
+    <div class="grow-0 flex flex-row justify-between mb-3 bg-gray-600 rounded-2xl py-2 px-5">
+
+        <p-button label="Aggiungi Filtro" [outlined]="true" (click)="displayFilterDialog = true" />
+
+        <div class="w-[75%] rounded-2xl bg-gray-700 flex flex-row">
+            @for (filter of filters; track filter.label){
+            @if (filter.value != null && filter.value!= "") {
+            <div
+                class="flex flex-row h-[90%] mx-1 rounded-2xl bg-gray-600 content-center items-center min-w self-center px-2">
+                <p class="text-center text-sm">{{filter.placeholder }} : {{ filter.op === "date" ?
+                    formatStringToDDMMYYYY(filter.value):
+                    filter.value }}</p>
+                <p-button icon="pi pi-times" [text]="true" severity="secondary" (click)="removeFilter(filter.label)" />
+            </div>
+            }
+            }
+
+        </div>
+
+        <p-button label="Rimuovi" [outlined]="false" severity="warn" (click)="resetFilters()" />
+
+    </div>
+    }
+
+    <!-- Tabella -->
+    <div class="grow overflow-auto">
+        <p-table #dt [value]="tickets" dataKey="ticket.id" [lazy]="true" [loading]="loading" [scrollable]="true"
+            scrollHeight="flex" scrollDirection="vertical" [rows]="10" [expandedRowKeys]="expandedRows"
+            (onRowExpand)="loadTicketHistory($event.data.ticket)"
+            [styleClass]="'p-datatable-sm p-datatable-gridlines rounded-2xl overflow-hidden'"
+            [tableStyle]="{'border-radius': '25%', 'height':'fit' }" appendTo="body">
+
+            <ng-template pTemplate="header">
+                <tr>
+                    @if(userRole === 'admin'){
+                    <th style="width: 3%;"></th>
+                    <th class="text-center text-sm" style="width: 2%;">ID</th>
+                    <th class="text-center text-sm" style="width: 15%;">Nome</th>
+                    <th class="text-center text-sm" style="width: 25%;">Descrizione </th>
+                    <th class="text-center text-sm" style="width: 3%;">Stato</th>
+                    <th class="text-center text-sm" style="width: 8%;">Apertura/Chiusura</th>
+                    <th class="text-center text-sm" style="width: 10%;">Utente</th>
+                    <th class="text-center text-sm" style="width: 9%;">Asset</th>
+                    <th class="text-center text-sm" style="width: 25%;">Operazioni</th>
+                    }@else {
+                    <th class="text-center text-sm" style="width: 20%;">Nome</th>
+                    <th class="text-center text-sm" style="width: 45%;">Descrizione </th>
+                    <th class="text-center text-sm" style="width: 5%;">Stato</th>
+                    <th class="text-center text-sm" style="width: 10%;">Apertura/Chiusura</th>
+                    <th class="text-center text-sm" style="width: 10%;">Asset</th>
+                    <th class="text-center text-sm" style="width: 10%;">Operazioni</th>
+                    }
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-ticket let-expanded="expanded">
+                <tr>
+
+                    @if (userRole === 'admin') {
+                    <td [ngClass]="'bg-gray-600'">
+                        <p-button type="button" pRipple [pRowToggler]="ticket" [text]="true" [rounded]="true"
+                            [plain]="true" [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" />
+                    </td>
+                    <td [ngClass]="notificationForTicketId.includes(ticket.ticket.id) ? 'bg-gray-600 font-bold italic' : 'bg-gray-600'"
+                        class="text-center text-sm">{{ ticket?.ticket.id }}</td>
+                    }
+
+
+                    <td [ngClass]="notificationForTicketId.includes(ticket.ticket.id) ? 'bg-gray-600 font-bold italic' : 'bg-gray-600'"
+                        class="text-center text-sm overflow-hidden whitespace-nowrap text-ellipsis max-w-[150px]"
+                        pTooltip="{{ ticket?.ticket.name.length > 150 ? (ticket?.ticket.name | slice:0:150) + '...' :
+                        ticket?.ticket.name }}" tooltipPosition="top">
+                        {{ ticket?.ticket.name.length > 15 ? (ticket?.ticket.name | slice:0:15) + '...' :
+                        ticket?.ticket.name }}</td>
+
+
+                    <td [ngClass]="notificationForTicketId.includes(ticket.ticket.id) ? 'bg-gray-600 font-bold italic' : 'bg-gray-600'"
+                        class="text-center text-sm overflow-hidden whitespace-nowrap text-ellipsis max-w-[150px]"
+                        pTooltip="{{ ticket?.ticket.description.length > 150 ? (ticket?.ticket.description | slice:0:150) + '...' :
+                        ticket?.ticket.description }}" tooltipPosition="top">
+                        {{ ticket?.ticket.description.length > 50 ? (ticket?.ticket.description | slice:0:50) + '...' :
+                        ticket?.ticket.description }}
+                    </td>
+
+
+                    <td [ngClass]="notificationForTicketId.includes(ticket.ticket.id) ? 'bg-gray-600 font-bold italic' : 'bg-gray-600'"
+                        class="text-center text-sm">
+
+                        @if (ticket?.ticket.status === "IN_LAVORAZIONE") {
+                        <p-badge value="" badgeSize="small" pTooltip="IN LAVORAZIONE" tooltipPosition="top"
+                            [severity]="getSeverityTicket(ticket?.ticket.status)" />
+                        }@else {
+                        <p-badge value="" badgeSize="small" pTooltip="{{ ticket?.ticket.status }}" tooltipPosition="top"
+                            [severity]="getSeverityTicket(ticket?.ticket.status)" />
+                        }
+
+                    </td>
+                    <td [ngClass]="notificationForTicketId.includes(ticket.ticket.id) ? 'bg-gray-600 font-bold italic' : 'bg-gray-600'"
+                        class="text-center text-sm">
+                        <p>{{ formatDateString(ticket?.ticket.openDate) }} </p>
+                        @if(ticket.ticket.closeDate){
+                        <p>{{ formatDateString(ticket?.ticket.closeDate) }}</p>
+                        }@else {
+                        <p class="text-center text-sm italic text-gray-400">Aperto...</p>
+                        }
+                    </td>
+
+                    @if (userRole === 'admin') {
+                    <td [ngClass]="notificationForTicketId.includes(ticket.ticket.id) ? 'bg-gray-600 font-bold italic' : 'bg-gray-600'"
+                        class="text-center text-sm">
+                        <p class="text-center text-sm cursor-pointer {{ ticket.user!= null ? '' : 'text-gray-400'}} hover:text-blue-300"
+                            (click)="op.toggle($event)">
+                            {{ ticket.user ? ticket.user.email : "Utente non trovato ("+ticket.ticket.fkIdUser+")"}}
+                        </p>
+                        <p-popover #op>
+                            <div class="flex items-center gap-3 p-3 card">
+                                <img [src]="ticket.user.imageUrl" class="w-12 h-12 rounded-full shadow-md" />
+                                <div class="flex flex-col text-left">
+                                    <span class="font-semibold text-gray-900 dark:text-white">{{ ticket.user.name
+                                        }} {{
+                                        ticket.user.surname }}</span>
+                                    <span class="text-gray-400 text-sm">{{ ticket.user.email }}</span>
+                                    <span class="text-gray-400 text-sm">{{ ticket.user.phone }}</span>
+                                    @if (ticket.user != null) {
+                                    <p-tag [value]="ticket.user.role" [severity]="getSeverityTicket(ticket.user.role)"
+                                        [rounded]="true"></p-tag>
+                                    }
+
+                                </div>
+                            </div>
+                        </p-popover>
+                    </td>
+                    }
+                    <td [ngClass]="notificationForTicketId.includes(ticket.ticket.id) ? 'bg-gray-600 font-bold italic' : 'bg-gray-600'"
+                        class="text-center text-sm">
+                        <div class="flex justify-center items-center">
+                            <p class="text-center text-sm cursor-pointer hover:text-blue-300 {{ ticket.asset!= null ? '' : 'text-gray-400'}}"
+                                (click)="opAsset.toggle($event)">
+                                {{ ticket.asset ? ticket.asset?.name : "Asset non
+                                trovato("+ticket.ticket.fkIdAsset+")"}}
+                            </p>
+                            <p-popover #opAsset>
+                                <div class="flex flex-col p-4 card">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-semibold text-gray-900 dark:text-white mr-2">{{
+                                            ticket.asset?.name
+                                            }}</span>
+                                        @if(ticket.asset){
+                                        <p-tag [value]="ticket.asset?.status"
+                                            [severity]="getSeverityTicket(ticket.asset?.status)"
+                                            [rounded]="true"></p-tag>
+                                        }
+                                    </div>
+                                    <span class="text-gray-400 text-sm">Tipo: {{ ticket.asset?.type }}</span>
+                                    <span class="text-gray-400 text-sm">Marca: {{ ticket.asset?.brand }}</span>
+                                    <span class="text-gray-400 text-sm">Data acquisto: {{ ticket.asset?.purchaseDate |
+                                        date: 'dd/MM/yyyy' }}</span>
+                                    <span class="text-gray-400 text-sm" *ngIf="ticket.asset?.failureDate">Data guasto:
+                                        {{
+                                        ticket.asset?.failureDate | date: 'dd/MM/yyyy' }}</span>
+                                    <span class="text-gray-400 text-sm" *ngIf="ticket.asset?.userAssignmentDate">Data
+                                        assegnazione: {{ ticket.asset?.userAssignmentDate | date: 'dd/MM/yyyy' }}</span>
+
+                                </div>
+                            </p-popover>
+                        </div>
+                    </td>
+
+                    <td [ngClass]="notificationForTicketId.includes(ticket.ticket.id) ? 'bg-gray-600 font-bold italic' : 'bg-gray-600'"
+                        class="relative gap-1">
+                        <div class="flex justify-center h-full w-full">
+                            <div class="inline-block">
+                                @if(mapNotification.has(ticket.ticket.id)){
+                                <p-overlaybadge [value]="mapNotification.get(ticket.ticket.id)" severity="danger">
+                                    <p-button icon="pi pi-eye" severity="warn" class="" [rounded]="true"
+                                        [outlined]="true" (click)="openTicket(ticket.ticket)" />
+                                </p-overlaybadge>
+                                }@else {
+                                <p-button icon="pi pi-eye" severity="warn" class="" [rounded]="true" [outlined]="true"
+                                    (click)="openTicket(ticket.ticket)" />
+                                }
+                            </div>
+                            @if(userRole === 'admin'){
+                            <p-button icon="pi pi-pencil" class="ml-1 inline-block" severity="info" [rounded]="true"
+                                [outlined]="true" (click)="editTicket(ticket.ticket)" />
+                            <p-button icon="pi pi-trash" class="ml-1 inline-block" severity="danger" [rounded]="true"
+                                [outlined]="true" (click)="deleteTicket(ticket.ticket)" />
+                            }
+                        </div>
+                    </td>
+
+                </tr>
+            </ng-template>
+
+            <!-- Expanded Row -->
+            <ng-template pTemplate="expandedrow" let-ticket>
+                <tr>
+                    <td [attr.colspan]="userRole === 'admin' ? 9 : 6" class="p-0 ">
+                        <div class="p-5 bg-gray-800 rounded-2xl">
+                            <h4 class="text-lg font-semibold mb-4 text-gray-200">Cronologia Ticket #{{ticket.ticket.id}}
+                            </h4>
+
+                            <div *ngIf="loadingTicketHistory[ticket.ticket.id]">
+                                <div *ngFor="let i of [1,2]" class="mb-2">
+                                    <p-skeleton height="3rem" styleClass="bg-gray-700"></p-skeleton>
+                                </div>
+                            </div>
+
+                            <div *ngIf="!loadingTicketHistory[ticket.ticket.id]">
+                                <div *ngFor="let history of ticketHistories[ticket.ticket.id]; let isLast = last"
+                                    class="flex gap-4 relative pb-6 ml-[-4px]">
+                                    <div class="flex flex-col items-center mt-1"> <span
+                                            class="flex items-center justify-center w-8 h-8 rounded-full ring-4 ring-gray-800 {{ getHistoryIconColor(history.ticketHistory.changeCode) }} bg-gray-700 flex-shrink-0">
+                                            <i
+                                                class="{{ getHistoryIcon(history.ticketHistory.changeCode) }} text-base"></i>
+                                        </span>
+                                        <div *ngIf="!isLast" class="flex-grow w-0.5 bg-gray-600 mt-1"></div>
+                                    </div>
+
+                                    <div class="flex-grow pb-2">
+                                        <div class="flex justify-between items-center mb-1">
+                                            <span class="font-semibold text-gray-100">{{
+                                                formatHistoryChange(history.ticketHistory)
+                                                }}</span>
+                                            <span class="text-xs text-gray-400 flex-shrink-0 ml-2">{{
+                                                history.ticketHistory.modifiedAt
+                                                |
+                                                date:'dd/MM/yy HH:mm' }}</span>
+                                        </div>
+
+                                        <div class="text-sm text-gray-400 mb-2 gap-1 flex flex-row">
+                                            <i class="pi pi-user text-xs mr-1"></i>
+
+                                            <div> : {{history.email}}</div>
+                                        </div>
+
+                                        <div *ngIf="history.ticketHistory.changeCode === 'CAMBIO_STATO'"
+                                            class="my-2 text-sm">
+                                            @if(history.ticketHistory.newStatus !== 'APERTO'){
+                                            <p-tag *ngIf="history.ticketHistory.previousStatus"
+                                                [value]="history.ticketHistory.previousStatus.replace('_', ' ')"
+                                                [severity]="getSeverityTicket(history.ticketHistory.previousStatus)"
+                                                styleClass="text-xs mr-1 opacity-80" [rounded]="true"></p-tag> <i
+                                                class="pi pi-arrow-right text-gray-500 text-xs mx-1"
+                                                *ngIf="history.ticketHistory.previousStatus && history.ticketHistory.newStatus"></i>
+                                            <p-tag *ngIf="history.ticketHistory.newStatus"
+                                                [value]="history.ticketHistory.newStatus.replace('_', ' ')"
+                                                [severity]="getSeverityTicket(history.ticketHistory.newStatus)"
+                                                styleClass="text-xs ml-1" [rounded]="true"></p-tag>
+                                            }
+                                        </div>
+
+                                        <div *ngIf="history.ticketHistory.note && (history.ticketHistory.changeCode === 'AGGIUNTA_NOTA_ADMIN' || history.ticketHistory.changeCode === 'AGGIUNTA_NOTA_DIPENDENTE')"
+                                            class="mt-2 text-sm text-gray-300 bg-gray-700 p-3 rounded-md border border-gray-600">
+                                            <p class="whitespace-pre-wrap">{{ history.ticketHistory.note }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                *ngIf="!loadingTicketHistory[ticket.ticket.id] && (!ticketHistories[ticket.ticket.id] || ticketHistories[ticket.ticket.id]?.length === 0)">
+                                <div class="text-center text-gray-500 py-6">
+                                    <i class="pi pi-history text-2xl mb-2"></i>
+                                    <p>Nessuna cronologia disponibile per questo ticket.</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+
+
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="9" class="text-center">Nessun Ticket trovato</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+
+    <!-- Contenitore per la paginazione -->
+    <div class="grow-0 pagination-container rounded-2xl">
+        <p-paginator [first]="1" [rows]="10" [totalRecords]="totalRecords" (onPageChange)="onPageChange($event)"
+            [rowsPerPageOptions]="[10, 25, 3]"></p-paginator>
+    </div>
+
+
+</div>
+
+<!-- Modale Crea -->
+<p-dialog [(visible)]="displayCreateDialog" [modal]="true" header="Crea Ticket" appendTo="body" [closable]="true">
+    <ng-template #header>
+        <div class="flex items-center gap-2">
+            <i class="pi pi-plus text-blue-500 text-2xl"></i>
+            <span class="text-xl font-semibold text-gray-800 dark:text-gray-200"> Crea Ticket </span>
+        </div>
+    </ng-template>
+
+    <div class="grid grid-cols-2 gap-4 p-4">
+        @for (field of fields; track field.label) {
+        <div class="flex flex-col" [ngClass]="{'col-span-2': field.op === 'textarea'}">
+            <label for={{field.label}} class="font-semibold mb-1">{{field.placeholder}}:</label>
+
+            @switch (field.op) {
+            @case ("text") {
+            <input pInputText id={{field.label}} class="p-inputtext w-full" [(ngModel)]="field.value" />
+            }
+            @case ("select") {
+            <p-select id={{field.label}} [options]="statuses" [(ngModel)]="field.value"
+                placeholder={{field.placeholder}} class="w-full" appendTo="body" [virtualScroll]="true"
+                [virtualScrollItemSize]="30">
+            </p-select>
+            }
+            @case ("select_filtered") {
+            <p-select id={{field.label}} [options]="field.options" [(ngModel)]="field.value" [filter]="true"
+                filterBy="{{field.label === 'fkIdUser' ? 'email': 'name'}}" optionValue="id" [showClear]="true"
+                placeholder="{{field.placeholder}}" class="w-full" appendTo="body">
+                <ng-template #selectedItem let-selectedOption>
+                    <div class="flex items-center gap-2">
+                        <div *ngIf="field.label === 'fkIdUser'">{{ selectedOption?.email }}</div>
+                        <div *ngIf="field.label === 'fkIdAsset'">{{ selectedOption?.name }}</div>
+                    </div>
+                </ng-template>
+
+                <ng-template let-option #item>
+                    <div class="flex items-center gap-2">
+                        <div *ngIf="field.label === 'fkIdUser'">{{ option.email }}</div>
+                        <div *ngIf="field.label === 'fkIdAsset'">{{ option.name }}</div>
+                        <div *ngIf="field.label === 'fkIdAsset'">{{ option.status }}</div>
+                        <div *ngIf="field.label === 'fkIdAsset'">{{ option.purchaseDate }}</div>
+                    </div>
+                </ng-template>
+            </p-select>
+            }
+            @case ("date") {
+            <p-datepicker id={{field.label}} [(ngModel)]="field.value" [showIcon]="true" dateFormat="dd/mm/yy"
+                class="w-full" appendTo="body">
+            </p-datepicker>
+            }
+            @case ("textarea") {
+            <textarea id={{field.label}} pInputTextarea [(ngModel)]="field.value" class="w-full h-40 p-2"
+                placeholder="Descrivi il problema in dettaglio...">
+                            </textarea>
+            }
+            }
+        </div>
+        }
+    </div>
+
+    <ng-template #footer>
+        <div class="flex justify-end gap-4">
+            <p-button label="Annulla" icon="pi pi-times" severity="secondary" (click)="displayCreateDialog = false"
+                [disabled]="loadingModal" />
+
+            <p-button *ngIf="!loadingModal" label="Crea" icon="pi pi-check" severity="success"
+                (click)="createTicket()" />
+
+            <p-button *ngIf="loadingModal" label="Creazione..." icon="pi pi-spin pi-spinner" severity="secondary"
+                disabled />
+        </div>
+    </ng-template>
+
+</p-dialog>
+
+
+<!-- Modale modifca -->
+<p-dialog [(visible)]="displayEditDialog" [modal]="true" header="Modifica Asset" appendTo="body" [closable]="true">
+    <ng-template #header>
+        <div class="flex items-center gap-2">
+            <i class="pi pi-pencil text-blue-500 text-2xl"></i>
+            <span class="text-xl font-semibold text-gray-800 dark:text-gray-200"> Modifica Ticket </span>
+        </div>
+    </ng-template>
+
+
+
+    <div class="grid grid-cols-2 gap-4 p-4">
+        <div class="flex flex-col">
+            <label for="editName" class="font-semibold mb-1">Nome:</label>
+            <input pInputText id="editName" class="p-inputtext w-full" [(ngModel)]="selectedTicket.name" />
+        </div>
+
+        <div class="flex flex-col">
+            <label for="editStatus" class="font-semibold mb-1">Stato:</label>
+            <p-select id="editStatus" [options]="statuses" [(ngModel)]="selectedTicket.status"
+                placeholder="Seleziona uno stato" class="w-full" appendTo="body">
+            </p-select>
+        </div>
+
+        <div class="flex flex-col col-span-2">
+            <label for="editBrand" class="font-semibold mb-1">Descrizione:</label>
+            <textarea id="editBrand" pInputTextarea [(ngModel)]="selectedTicket.description" class="w-full h-40 p-2"
+                placeholder="Descrivi il problema in dettaglio...">
+                        </textarea>
+        </div>
+
+        <div class="flex flex-col">
+            <label for="editOpenDate" class="font-semibold mb-1">Data apertura:</label>
+            <p-datepicker id="editOpenDate" [(ngModel)]="selectedTicket.openDate" [showIcon]="true"
+                dateFormat="dd/mm/yy" class="w-full" appendTo="body">
+            </p-datepicker>
+        </div>
+
+        <div class="flex flex-col">
+            <label for="editCloseDate" class="font-semibold mb-1">Data chiusura:</label>
+            <p-datepicker id="editCloseDate" [(ngModel)]="selectedTicket.closeDate" [showIcon]="true"
+                dateFormat="dd/mm/yy" class="w-full" appendTo="body">
+            </p-datepicker>
+        </div>
+
+
+        <div class="flex flex-col">
+            <label for="editFkIdUser" class="font-semibold mb-1">Utente:</label>
+            <p-select id="editFkIdUser" [options]="allUsers" [(ngModel)]="selectedTicket.fkIdUser" [filter]="true"
+                filterBy="email" optionValue="id" [showClear]="true" placeholder="Utente" class="w-full"
+                appendTo="body">
+                <ng-template #selectedItem let-selectedOption>
+                    <div class="flex items-center gap-2">
+                        <div>{{ selectedOption!.email }}</div>
+                    </div>
+                </ng-template>
+
+                <ng-template let-option #item>
+                    <div class="flex items-center gap-2">
+                        <div>{{ option.email }}</div>
+                    </div>
+                </ng-template>
+            </p-select>
+        </div>
+
+
+        <div class="flex flex-col">
+            <label for="editFkIdAsset" class="font-semibold mb-1">Asset:</label>
+
+
+            <p-select id="editFkIdAsset" [options]="allAssets" [(ngModel)]="selectedTicket.fkIdAsset" [filter]="true"
+                filterBy="name" optionValue="id" [showClear]="true" placeholder="Seleziona un asset"
+                class="w-full text-sm rounded-lg" appendTo="body">
+                <!-- Elemento selezionato -->
+                <ng-template #selectedItem let-selectedOption>
+                    <div class="flex items-center gap-3">
+                        <span class="font-medium">{{ selectedOption?.name }}</span>
+                        <p-tag *ngIf="selectedOption?.status" [value]="selectedOption.status"
+                            [severity]="getSeverityTicket(selectedOption.status)" class="text-xs"
+                            [rounded]="true"></p-tag>
+                    </div>
+                </ng-template>
+
+                <!-- Elementi nel dropdown -->
+                <ng-template let-option #item>
+                    <div class="flex flex-col gap-1 p-2">
+                        <div class="flex justify-between items-center gap-3">
+                            <span class="font-medium">{{ option.name }}</span>
+                            <p-tag [value]="option.status" [severity]="getSeverityTicket(option.status)"
+                                [rounded]="true" class="text-xs"></p-tag>
+                        </div>
+                        <div class="text-gray-300 text-xs italic">
+                            Acquistato: {{ option.purchaseDate | date: 'dd/MM/yyyy' }}
+                        </div>
+                    </div>
+                </ng-template>
+            </p-select>
+
+
+
+        </div>
+
+
+    </div>
+
+
+    <ng-template #footer>
+        <div class="flex justify-end gap-4">
+            <p-button label="Annulla" icon="pi pi-times" [text]="true" severity="secondary"
+                (click)="displayEditDialog = false" [disabled]="loadingModal" />
+            <p-button *ngIf="!loadingModal" label="Salva" icon="pi pi-check" severity="success"
+                (click)="updateTicket()" />
+            <p-button *ngIf="loadingModal" label="Modifica..." icon="pi pi-spin pi-spinner" severity="secondary"
+                disabled />
+        </div>
+    </ng-template>
+</p-dialog>
+
+
+<!-- Modale elimina -->
+<p-dialog [(visible)]="displayDeleteDialog" [modal]="true" header="Conferma Eliminazione" appendTo="body"
+    [closable]="true">
+    <ng-template #header>
+        <div class="flex items-center gap-2">
+            <i class="pi pi-trash text-red-500 text-2xl"></i>
+            <span class="text-xl font-semibold text-gray-800 dark:text-gray-200"> Eliminazione Ticket </span>
+        </div>
+    </ng-template>
+
+    <div class="p-4 text-center">
+        <p class="text-lg font-semibold">Sei sicuro di voler eliminare questo ticket?</p>
+        <p class="text-gray-500">{{ selectedTicket.name }} (ID: {{ selectedTicket.id }})</p>
+    </div>
+
+    <ng-template #footer>
+        <div class="flex justify-end gap-4">
+            <p-button label="Annulla" icon="pi pi-times" [text]="true" severity="secondary"
+                (click)="displayDeleteDialog = false" [disabled]="loadingModal" />
+            <p-button *ngIf="!loadingModal" label="Elimina" icon="pi pi-trash" severity="danger"
+                (click)="confirmDelete()" />
+            <p-button *ngIf="loadingModal" label="Elimina..." icon="pi pi-spin pi-spinner" severity="danger" disabled />
+        </div>
+    </ng-template>
+</p-dialog>
+
+
+<!-- Modale Filtra -->
+<p-dialog [(visible)]="displayFilterDialog" [modal]="true" header="Filtra Ticket" appendTo="body" [closable]="true">
+    <ng-template #header>
+        <div class="flex items-center gap-2">
+            <i class="pi pi-filter text-blue-500 text-2xl"></i>
+            <span class="text-xl font-semibold text-gray-800 dark:text-gray-200"> Filtra Ticket </span>
+        </div>
+    </ng-template>
+
+    <div class="grid grid-cols-2 gap-4 p-4">
+
+        @for (filter of filters; track filter.label) {
+        <!-- Se il campo è una textarea, occupa tutta la riga -->
+        <div class="flex flex-col" [ngClass]="{'col-span-2': filter.op === 'textarea'}">
+            <label for={{filter.label}} class="font-semibold mb-1">{{filter.placeholder}}:</label>
+
+            @switch (filter.op) {
+            @case ("text") {
+            <input pInputText id={{filter.label}} class="p-inputtext w-full" [(ngModel)]="filter.value" />
+            }
+            @case ("select") {
+            <p-select id={{filter.label}} [options]="statuses" [(ngModel)]="filter.value"
+                placeholder={{filter.placeholder}} class="w-full" appendTo="body">
+            </p-select>
+            }
+            @case ("date") {
+            <p-datepicker id={{filter.label}} [(ngModel)]="filter.value" [showIcon]="true" dateFormat="dd/mm/yy"
+                class="w-full" appendTo="body">
+            </p-datepicker>
+            }
+            @case ("textarea") {
+            <textarea id={{filter.label}} pInputTextarea [(ngModel)]="filter.value" class="w-full h-40 p-2"
+                placeholder="Descrivi il problema in dettaglio..."></textarea>
+            }
+            }
+
+        </div>
+        }
+
+    </div>
+
+    <ng-template #footer>
+        <div class="flex justify-end gap-4">
+            <p-button label="Annulla" icon="pi pi-times" [text]="true" severity="secondary"
+                (click)="displayFilterDialog = false" />
+            <p-button label="Filtra" icon="pi pi-check" severity="success" (click)="filterTicket()" />
+        </div>
+    </ng-template>
+</p-dialog>
+
+
+<p-toast></p-toast>

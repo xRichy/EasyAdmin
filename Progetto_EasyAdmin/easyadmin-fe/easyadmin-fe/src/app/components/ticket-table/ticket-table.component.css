@@ -1,0 +1,83 @@
+@import "primeicons/primeicons.css";
+
+.card {
+    background: #101828;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.p-datatable {
+    color: #ffffff !important;
+    border-radius: 8px;
+}
+
+th {
+    background: #647288 !important;
+    color: #ffffff;
+    text-align: left;
+    padding: 10px;
+}
+
+tr {
+    background: #4A5565 !important;
+}
+
+tbody tr:hover {
+    background: #a7b0e9 !important;
+}
+
+.text-center {
+    text-align: center;
+}
+
+img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+}
+
+textarea {
+    border: 1px solid var(--primary-border, #515152) !important;
+    border-radius: 4px;
+    /* Bordo arrotondato opzionale */
+}
+
+::ng-deep .custom-tooltip {
+    background-color: #1f2937;
+    color: white;
+    font-size: 0.85rem;
+    padding: 10px 12px;
+    border-radius: 12px;
+    white-space: pre-line;
+    max-width: 250px;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+}
+
+.scrollbar-hidden {
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* IE and Edge */
+}
+
+:host {
+    display: block;
+    height: 100%;
+}
+
+.table-container {
+    overflow-y: auto;
+}
+
+td {
+    padding: 12px;
+}
+
+.p-datepicker {
+    width: 100% !important;
+    max-width: none !important;
+}

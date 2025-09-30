@@ -1,0 +1,136 @@
+<div class="flex flex-col h-full p-4 bg-gray-800 rounded-lg shadow-md text-white">
+
+    <!-- Panel Informazioni Ticket -->
+    <p-panel [toggleable]="true" [collapsed]="false" class="mb-4">
+        <ng-template pTemplate="header">
+            <div class="flex justify-between items-center w-full gap-2 flex-wrap">
+
+                <!-- Bottone Indietro -->
+                <div class="flex items-center gap-2">
+                    <button pButton class="p-button-sm p-button-text p-button-secondary flex items-center gap-2"
+                        (click)="goBack()">
+                        <i class="pi pi-arrow-left"></i>
+                        <span>Indietro</span>
+                    </button>
+                </div>
+
+                <!-- Titolo -->
+                <div class="text-white font-semibold text-sm text-center mx-auto">
+                    <p-tag [severity]="getSeverityTicket(ticket!.status)" value="{{ticket?.status}}" [rounded]="true" />
+                    <p>Ticket #{{ ticket?.id }}</p>
+                </div>
+
+                @if (userRole === 'admin') {
+                <!-- Pulsanti azione -->
+                <div class="flex gap-2 items-center">
+
+                    <!-- Mostra/Nascondi Dettagli -->
+                    <button pButton class="p-button-sm p-button-outlined p-button-secondary flex items-center gap-2"
+                        (click)="toggleDetails()">
+                        <i class="pi" [ngClass]="showDetails ? 'pi-eye-slash' : 'pi-eye'"></i>
+                        <span>{{ showDetails ? 'Nascondi' : 'Dettagli' }}</span>
+                    </button>
+                </div>
+                }
+
+            </div>
+        </ng-template>
+
+        <!-- Corpo del pannello -->
+        <p class="text-sm text-gray-300">{{ ticket?.description }}</p>
+
+        @if(ticket?.status === "IN_LAVORAZIONE"){
+        @if (userRole === 'admin') {
+        <!-- Pulsante Chiudi Ticket -->
+        <div class="mt-3">
+            <button pButton class="p-button-danger p-button-sm flex items-center gap-2" (click)="closeTicket($event)">
+                <i class="pi pi-times-circle"></i>
+                <span>Chiudi Ticket</span>
+            </button>
+        </div>
+        }
+        }
+
+        <!-- Dettagli Ticket -->
+        <div *ngIf="showDetails" class="mt-4 p-3 bg-gray-700 rounded-md transition-all duration-300 overflow-hidden">
+            <p><strong>Nome:</strong> {{ ticket?.name }}</p>
+            <p><strong>Stato:</strong> {{ ticket?.status }}</p>
+            <p><strong>Data Apertura:</strong> {{ ticket?.openDate }}</p>
+            <p *ngIf="ticket?.closeDate"><strong>Data Chiusura:</strong> {{ ticket?.closeDate }}</p>
+            <p><strong>ID Utente:</strong> {{ ticket?.fkIdUser }}</p>
+            <p><strong>ID Asset:</strong> {{ ticket?.fkIdAsset }}</p>
+        </div>
+    </p-panel>
+
+    <!-- Chat Scrollabile -->
+    <div class="flex-1 overflow-y-auto bg-gray-700 rounded-lg p-2 mb-4">
+
+        <div *ngIf="isLoadingHistory"
+            class="absolute inset-0 flex items-center justify-center bg-gray-700 bg-opacity-75 z-10 rounded-lg">
+            <p-progressSpinner styleClass="w-10 h-10" strokeWidth="6"></p-progressSpinner>
+        </div>
+
+        <p-scrollPanel #scrollPanel styleClass="h-full">
+            @if(newState === "RIFIUTATO" || ticket?.status === "RIFIUTATO"){
+            <div class="h-full w-full flex flex-row gap-3 justify-center items-center">
+                <div class="text-white font-semibold text-sm text-center mx-auto">
+                    <p-tag severity="danger" value="{{ticket?.status}}" [rounded]="true" />
+                </div>
+            </div>
+            }
+            @if (ticket?.status === "APERTO") {
+            <div class="h-full w-full flex flex-row gap-3 justify-center items-center">
+                @if (userRole === 'admin') {
+                <button pButton class="p-button-sm p-button-success flex items-center gap-2"
+                    (click)="openTicket($event)">
+                    <i class="pi pi-check-circle"></i>
+                    <span>Accetta</span>
+                </button>
+                <button pButton class="p-button-sm p-button-danger flex items-center gap-2"
+                    (click)="rejectTicket($event)">
+                    <i class="pi pi-times"></i>
+                    <span>Rifiuta</span>
+                </button>
+                }@else {
+                <p>Il Ticket non è stato ancora revisionato da un admin...</p>
+                }
+            </div>
+            }
+            @if(ticket?.status === "IN_LAVORAZIONE" || ticket?.status === "RISOLTO") {
+            <div *ngIf="!isLoadingHistory && messages.length === 0" class="text-center text-gray-400 italic py-6">
+                Nessuna nota o messaggio per questo ticket.
+            </div>
+            <div *ngFor="let message of messages" class="mb-2 px-4" [ngClass]="{
+            'text-right': message.sender === userRole, 
+            'text-left': message.sender !== userRole
+          }">
+                <p class="text-sm text-gray-400">
+                    {{message.email}} - {{ message.sender === 'admin' ? 'Supporto' : 'Dipendente' }} - {{
+                    message.timestamp }}
+                </p>
+                <div class="inline-block p-2 rounded-lg max-w-[80%]" [ngClass]="{
+              'bg-blue-500 text-white': (message.sender === 'admin' && userRole === 'admin') || (message.sender === 'employee' && userRole === 'employee'),
+              'bg-green-500 text-white': (message.sender === 'admin' && userRole === 'admin' && message.idUser === userId),
+              'bg-gray-600 text-gray-200': message.sender !== userRole
+          }">
+                    {{ message.content }}
+                </div>
+            </div>
+            }
+            <p-toast />
+            <p-confirmdialog />
+        </p-scrollPanel>
+    </div>
+    @if(newState !== "RISOLTO"){
+    @if (ticket?.status === "IN_LAVORAZIONE") {
+    <!-- Input messaggio -->
+    <div class="flex items-center gap-2 p-3 border-t border-gray-600">
+        <input pInputText [(ngModel)]="newMessage" type="text" placeholder="Scrivi una nota..."
+            class="flex-1 p-2 rounded-lg bg-gray-600 text-white border border-gray-500 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50"
+            (keydown.enter)="!isSending && sendMessage()" [disabled]="isSending" /> <button pButton icon="pi pi-send"
+            class="p-button-primary p-button-sm" (click)="sendMessage()" [disabled]="!newMessage.trim() || isSending"
+            [loading]="isSending"> </button>
+    </div>
+    }
+    }
+</div>

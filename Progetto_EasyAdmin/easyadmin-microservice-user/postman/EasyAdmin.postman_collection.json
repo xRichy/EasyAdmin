@@ -1,0 +1,279 @@
+{
+	"info": {
+		"_postman_id": "e44ee60a-2f25-4f46-9bc1-0853a2e6aab3",
+		"name": "EasyAdmin",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "42457491"
+	},
+	"item": [
+		{
+			"name": "User",
+			"item": [
+				{
+					"name": "AUTH",
+					"item": [
+						{
+							"name": "LOGIN EMPLOYEE",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"email\": \"admin@lutech.com\",\r\n    \"password\": \"admin\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/auth/login",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "LOGIN SUPERADMIN",
+							"request": {
+								"auth": {
+									"type": "noauth"
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"email\": \"admin@lutech.com\",\r\n    \"password\": \"admin\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/auth/login",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "http://localhost:8080/auth/login/refresh",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "eyJhbGciOiJIUzUxMiJ9.eyJpYXQiOjE3NDA1ODkyMjMsImV4cCI6MTc0MDU4OTIyNCwiaWRfdXNlciI6IjY3YmYzODBiNjhlZGE1NzgyZjU1OTQxMSIsInVzZXJuYW1lIjoicHJvdmEiLCJyb2xlIjoiQURNSU4ifQ.0CjVtEdvPTv5huaQ6aUk3GKVJIV_QPsmgEMxUww41c-T-kZeLF9HPstsb8ElYAwMmirJEjvWD8J0XCXd35QB1Q",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"accessToken\": \"\",\r\n    \"refreshToken\": \"eyJhbGciOiJIUzUxMiJ9.eyJpYXQiOjE3NDA1ODkyMjQsImlkX3VzZXIiOiI2N2JmMzgwYjY4ZWRhNTc4MmY1NTk0MTEiLCJ1c2VybmFtZSI6InByb3ZhIn0.PWeAnDkEgqLvTIHehfb82cmIMYYUm212z-5SBHSJMbtycvsyFM7Wy4ycEZMi0SysLhxWe9aIJ6fDdUjF1wBnHw\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/auth/login/refresh",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"auth",
+										"login",
+										"refresh"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "USER",
+					"item": [
+						{
+							"name": "Create User",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "eyJhbGciOiJIUzUxMiJ9.eyJpYXQiOjE3NDIyMjA0MDEsImV4cCI6MTc0MjIyMjIwMSwidXVpZCI6Ijc0MjNiNWNlLTM3MTMtNGVhMi04ODdmLWQ0MTM4ZjBmMDkxMiIsImlkX3VzZXIiOjEsImVtYWlsIjoiYWRtaW5AbHV0ZWNoLmNvbSIsInJvbGUiOiJTVVBFUkFETUlOIn0.Qr8XaO87FmPRm3Ts9NkbwxTcu1E04J8DrB3GFfcu59lZ-t5TsBbz74qtgjNNrV5K1Cv3D3iGc5kv81le1QCHTg",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"name\":\"Richard\",\r\n    \"surname\":\"Minerba\",\r\n    \"email\": \"admin@lutech.com\",\r\n    \"password\": \"admin\",\r\n    \"role\":\"SUPERADMIN\",\r\n    \"phone\": \"1234567890\",\r\n    \"imageUrl\":\"https://th.bing.com/th/id/OIP.8-hsO8hTDnRSXx0kBgSBnwHaEK?rs=1&pid=ImgDetMain\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/users",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "delete User",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/users/1",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"1"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "search User",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/users/search?page=0&pageSize=4",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"search"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "pageSize",
+											"value": "4"
+										},
+										{
+											"key": "role",
+											"value": "ADMIN",
+											"disabled": true
+										},
+										{
+											"key": "phone",
+											"value": "1234567890",
+											"disabled": true
+										},
+										{
+											"key": "username",
+											"value": "admin",
+											"disabled": true
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get User by id",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						},
+						{
+							"name": "Path User",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "eyJhbGciOiJIUzUxMiJ9.eyJpYXQiOjE3NDIyMjc4OTcsImV4cCI6MTc0MjIyOTY5NywidXVpZCI6IjgyZWZiNTQ0LWE3YjQtNDFmZC04OTM2LWU1NWVlMmI0YzUxZCIsImlkX3VzZXIiOjEsImVtYWlsIjoiYWRtaW5AbHV0ZWNoLmNvbSIsInJvbGUiOiJTVVBFUkFETUlOIn0.XGjuTsOopXNybvoWR8DWJoF5-6yBNkLqZseiO68vFRgZycKC7QY86qW_2l7IkmNJNRsT64sNNzroY5gKqCvR0Q",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"name\":\"TEST\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/users/3",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"3"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		}
+	]
+}

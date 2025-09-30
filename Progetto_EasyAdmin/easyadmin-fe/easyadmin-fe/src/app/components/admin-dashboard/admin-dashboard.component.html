@@ -1,0 +1,42 @@
+<div class="container justify-between flex flex-row">
+    <h2 class="text-2xl font-semibold">Dashboard:</h2>
+</div>
+<!-- Stat Cards -->
+<div class="p-6 grid gap-6 grid-cols-1 md:grid-cols-3">
+    <div class="bg-gray-800 rounded-2xl p-4 shadow text-white flex items-center gap-4">
+        <i class="pi pi-users text-4xl text-blue-400"></i>
+        <div>
+            <div class="text-xl font-bold">{{ totalUsers }}</div>
+            <div class="text-sm">Utenti totali</div>
+        </div>
+    </div>
+
+    <div class="bg-gray-800 rounded-2xl p-4 shadow text-white flex items-center gap-4">
+        <i class="pi pi-desktop text-4xl text-green-400"></i>
+        <div>
+            <div class="text-xl font-bold">{{ totalAssets }}</div>
+            <div class="text-sm">Asset registrati</div>
+        </div>
+    </div>
+
+    <div class="bg-gray-800 rounded-2xl p-5 shadow text-white flex items-center gap-4">
+        <i class="pi pi-exclamation-triangle text-4xl text-yellow-400"></i>
+        <div>
+            <div class="text-xl font-bold">{{ openTickets }}</div>
+            <div class="text-sm">Ticket aperti / in lavorazione</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-gray-800 rounded-2xl p-5 shadow text-white">
+        <h3 class="text-lg mb-4">Distribuzione Asset</h3>
+        <canvas id="assetChart" class="w-full max-h-80"></canvas>
+    </div>
+
+    <div class="bg-gray-800 rounded-2xl p-5 shadow text-white">
+        <h3 class="text-lg mb-4">Ticket Mensili</h3>
+        <canvas id="ticketChart" class="w-full max-h-80"></canvas>
+    </div>
+</div>

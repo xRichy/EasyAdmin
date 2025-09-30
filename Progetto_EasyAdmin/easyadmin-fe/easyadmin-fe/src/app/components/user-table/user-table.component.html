@@ -1,0 +1,318 @@
+<div class=" h-full w-full flex flex-col">
+    <div class="grow-0 container justify-between flex flex-row">
+        <h2 class="text-3xl font-semibold mb-4">Utenti: </h2>
+
+        <p-button label="Crea Utente" [outlined]="false" severity="info" (click)="displayCreateDialog= true" />
+    </div>
+
+    <!-- Filtri -->
+    @if(userRole === 'admin'){
+    <div class="grow-0 flex flex-row justify-between mb-3 bg-gray-600 rounded-2xl py-2 px-5">
+
+        <p-button label="Aggiungi Filtro" [outlined]="true" (click)="displayFilterDialog = true" />
+
+        <div class="w-[75%] rounded-2xl bg-gray-700 flex flex-row">
+            @for (filter of filters; track filter.label){
+            @if (filter.value != null && filter.value!= "") {
+            <div
+                class="flex flex-row h-[90%] mx-1 rounded-2xl bg-gray-600 content-center items-center min-w self-center px-2">
+                <p class="text-center text-sm">{{filter.placeholder }} : {{filter.value }}</p>
+                <p-button icon="pi pi-times" [text]="true" severity="secondary" (click)="removeFilter(filter.label)" />
+            </div>
+            }
+            }
+
+        </div>
+
+        <p-button label="Rimuovi" [outlined]="false" severity="warn" (click)="resetFilters()" />
+
+    </div>
+    }
+
+    <!-- Tabella -->
+    <div class="grow overflow-auto">
+        <p-table #dt [value]="users" dataKey="user.id" [lazy]="true" [paginator]="true" paginatorPosition="bottom"
+            [loading]="loading" [lazyLoadOnInit]="true" (onLazyLoad)="loadUsersLazy($event)"
+            [totalRecords]="totalRecords" [rows]="10" [rowsPerPageOptions]="[10, 15, 25]" [scrollable]=" true"
+            scrollHeight="flex" scrollDirection="vertical"
+            [styleClass]="'p-datatable-sm p-datatable-gridlines rounded-2xl overflow-hidden'"
+            [tableStyle]="{'border-radius': '25%', 'height':'fit' }" appendTo="body">
+
+            <ng-template pTemplate="header">
+                <tr>
+                    <th class="text-center" style="width: 5%;">ID</th>
+                    <th class="text-center" style="width: 5%;">Image</th>
+                    <th class="text-center" style="width: 15%;">Nome</th>
+                    <th class="text-center" style="width: 15%;">Cognome </th>
+                    <th class="text-center" style="width: 20%;">Email</th>
+                    <th class="text-center" style="width: 10%;">Telefono</th>
+                    <th class="text-center" style="width: 15%;">Ruolo</th>
+                    <th class="text-center" style="width: 15%;">Operazioni</th>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-user>
+                <tr>
+                    <td class="text-center">{{ user?.id }}</td>
+                    <td>
+                        <p-avatar [image]="user.imageUrl" alt="User Image" size="large" shape="circle" />
+                    </td>
+                    <td class="text-center">{{ user?.name }}</td>
+                    <td class="text-center">{{ user?.surname }}</td>
+                    <td class="text-center">{{ user?.email }}</td>
+                    <td class="text-center">{{ user?.phone }}</td>
+                    <td class="text-center items-center"><p-tag class="!mb-0" [value]="user?.role"
+                            [severity]="getSeverity(user.role)" [rounded]="true"></p-tag></td>
+                    <td class="text-center">
+                        <div class="inline-block mr-2">
+                            <button pButton icon="pi pi-pencil" severity="info" [rounded]="true" [outlined]="true"
+                                (click)="editUser(user)"></button>
+                        </div>
+                        <div class="inline-block">
+                            <button pButton icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true"
+                                (click)="deleteUser(user)"></button>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="8" class="text-center">Nessun utente trovato</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+
+    <!-- Contenitore per la paginazione 
+    <div class="pagination-container">
+        <p-paginator [first]="1" [rows]="10" [totalRecords]="totalRecords" (onPageChange)="onPageChange($event)"
+            [rowsPerPageOptions]="[10, 15, 25]"></p-paginator>
+    </div>
+    -->
+</div>
+
+
+<!-- Modale Crea -->
+<p-dialog [(visible)]="displayCreateDialog" [modal]="true" header="Crea Utente" appendTo="body" [closable]="true">
+
+    <ng-template #header>
+        <div class="flex items-center gap-2">
+            <i class="pi pi-box text-blue-500 text-2xl"></i>
+            <span class="text-xl font-semibold text-gray-800 dark:text-gray-200">Crea Utente: </span>
+        </div>
+    </ng-template>
+
+    <div class="grid grid-cols-2 gap-4 p-4">
+
+        <div class="flex flex-col">
+            <label for="name" class="font-semibold mb-1">Nome: </label>
+            <input pInputText id="name" class="p-inputtext w-full" autocomplete="on" [(ngModel)]="newUser.name" />
+        </div>
+        <div class="flex flex-col">
+            <label for="surname" class="font-semibold mb-1">Cognome: </label>
+            <input pInputText id="surname" class="p-inputtext w-full" autocomplete="on" [(ngModel)]="newUser.surname" />
+        </div>
+        <div class="flex flex-col">
+            <label for="email" class="font-semibold mb-1">Email: </label>
+            <input pInputText id="email" class="p-inputtext w-full" autocomplete="on" [(ngModel)]="newUser.email" />
+        </div>
+
+        <div class="flex flex-col">
+            <label for="password" class="font-semibold mb-1">Password: </label>
+            <input pInputText id="password" class="p-inputtext w-full" autocomplete="on"
+                [(ngModel)]="newUser.password" />
+        </div>
+        <div class="flex flex-col">
+            <label for="phone" class="font-semibold mb-1">Telefono: </label>
+            <input pInputText id="phone" class="p-inputtext w-full" autocomplete="on" [(ngModel)]="newUser.phone" />
+        </div>
+        <div class="flex flex-col">
+
+            <label for="profileImageUrl" class="font-semibold mb-1">Immagine Profilo:</label>
+            <p-select inputId="profileImageUrl" [options]="availableAvatar" [(ngModel)]="newUser.imageUrl"
+                optionLabel="name" optionValue="imageUrl" [showClear]="true" placeholder="Avatar disponibili:"
+                class="w-full h-full text-sm rounded-lg" appendTo="body">
+
+                <ng-template pTemplate="selectedItem">
+                    <div *ngIf="newUser.imageUrl" class="flex items-center gap-2">
+                        <p-avatar [image]="newUser.imageUrl" alt="Avatar Selezionato" shape="circle"></p-avatar>
+                    </div>
+                    <div *ngIf="!newUser.imageUrl">
+                        {{ 'Avatar disponibili:' }} </div>
+                </ng-template>
+
+                <ng-template pTemplate="item" let-avatar_option>
+                    <div class="flex items-center gap-3 py-1">
+                        <p-avatar [image]="avatar_option.imageUrl" shape="circle" size="normal"></p-avatar>
+                        <span>{{ avatar_option.name }}</span>
+                    </div>
+                </ng-template>
+            </p-select>
+
+
+        </div>
+        <div class="flex flex-col">
+            <label for="role" class="font-semibold mb-1">Ruolo: </label>
+            <p-select id="status" [options]="roles" [(ngModel)]="newUser.role" placeholder="Seleziona uno ruolo"
+                class="w-full" appendTo="body">
+            </p-select>
+
+        </div>
+    </div>
+
+    <ng-template #footer>
+        <p-button label="Annulla" icon="pi pi-times" [text]="true" severity="secondary"
+            (click)="displayCreateDialog = false" />
+        <p-button label="Salva" icon="pi pi-check" severity="success" (click)="createUser()" />
+    </ng-template>
+
+    <p-message *ngIf="errorMessage" severity="error" icon="pi pi-times-circle" styleClass="mb-2">
+        {{ errorMessage }}
+    </p-message>
+</p-dialog>
+
+<!-- Modale Modifica -->
+<p-dialog [(visible)]="displayEditDialog" [modal]="true" header="Modifica Utente" appendTo="body" [closable]="true">
+
+    <ng-template #header>
+        <div class="flex items-center gap-2">
+            <i class="pi pi-pencil text-blue-500 text-2xl"></i>
+            <span class="text-xl font-semibold text-gray-800 dark:text-gray-200"> Modifica Utente </span>
+        </div>
+    </ng-template>
+
+    <div class="grid grid-cols-2 gap-4 p-4">
+        <div class="flex flex-col">
+            <label for="name" class="font-semibold  mb-1">Nome: </label>
+            <input pInputText id="name" class="w-full" autocomplete="false" [(ngModel)]="selectedUser.name" />
+        </div>
+        <div class="flex flex-col">
+            <label for="surname" class="font-semibold  mb-1">Cognome: </label>
+            <input pInputText id="surname" class="w-full" autocomplete="false" [(ngModel)]="selectedUser.surname" />
+        </div>
+        <div class="flex flex-col">
+            <label for="email" class="font-semibold  mb-1">Email: </label>
+            <input pInputText id="email" class="w-full" autocomplete="false" [(ngModel)]="selectedUser.email" />
+        </div>
+        <div class="flex flex-col">
+            <label for="phone" class="font-semibold  mb-1">Telefono: </label>
+            <input pInputText id="phone" class="w-full" autocomplete="false" [(ngModel)]="selectedUser.phone" />
+        </div>
+        <div class="flex flex-col">
+            <label for="role" class="font-semibold  mb-1">Ruolo: </label>
+            <p-select id="role" [options]="roles" [(ngModel)]="selectedUser.role" placeholder="Seleziona un Ruolo"
+                class="w-full" appendTo="body">
+            </p-select>
+        </div>
+        <div class="flex flex-col">
+
+            <label for="profileImageUrl" class="font-semibold mb-1">Immagine Profilo:</label>
+            <p-select inputId="profileImageUrl" [options]="availableAvatar" [(ngModel)]="selectedUser.imageUrl"
+                optionLabel="name" optionValue="imageUrl" [showClear]="true" placeholder="Avatar disponibili:"
+                class="w-full h-full text-sm rounded-lg" appendTo="body">
+
+                <ng-template pTemplate="selectedItem">
+                    <div *ngIf="selectedUser.imageUrl" class="flex items-center gap-2">
+                        <p-avatar [image]="selectedUser.imageUrl" alt="Avatar Selezionato" shape="circle"></p-avatar>
+                    </div>
+                    <div *ngIf="!selectedUser.imageUrl">
+                        {{ 'Avatar disponibili:' }} </div>
+                </ng-template>
+
+                <ng-template pTemplate="item" let-avatar_option>
+                    <div class="flex items-center gap-3 py-1">
+                        <p-avatar [image]="avatar_option.imageUrl" shape="circle" size="normal"></p-avatar>
+                        <span>{{ avatar_option.name }}</span>
+                    </div>
+                </ng-template>
+            </p-select>
+
+
+        </div>
+
+    </div>
+    <ng-template #footer>
+        <p-button label="Annulla" icon="pi pi-times" [text]="true" severity="secondary"
+            (click)="displayEditDialog = false" />
+        <p-button label="Salva" icon="pi pi-check" severity="success" (click)="saveUser()" />
+    </ng-template>
+
+</p-dialog>
+
+<!-- Modale Eliminazione -->
+<p-dialog [(visible)]="displayDeleteDialog" [modal]="true" header="Conferma Eliminazione" appendTo="body"
+    [closable]="true">
+
+    <ng-template #header>
+        <div class="flex items-center gap-2">
+            <i class="pi pi-trash text-red-500 text-2xl"></i>
+            <span class="text-xl font-semibold text-gray-800 dark:text-gray-200"> Eliminazione Utente </span>
+        </div>
+    </ng-template>
+
+    <div class="p-4 text-center">
+        <p class="text-lg font-semibold">Sei sicuro di voler eliminare questo utente?</p>
+        <p class="text-gray-500">{{ selectedUser.name }} (ID: {{ selectedUser.id }})</p>
+    </div>
+
+    <ng-template #footer>
+        <div class="flex justify-end gap-4">
+            <p-button label="Annulla" icon="pi pi-times" [text]="true" severity="secondary"
+                (click)="displayDeleteDialog = false" />
+            <p-button label="Elimina" icon="pi pi-trash" severity="danger" (click)="confirmDelete()" />
+        </div>
+    </ng-template>
+</p-dialog>
+
+<!-- Modale Filtra -->
+<p-dialog [(visible)]="displayFilterDialog" [modal]="true" header="Filtra Utenti" appendTo="body" [closable]="true">
+    <ng-template #header>
+        <div class="flex items-center gap-2">
+            <i class="pi pi-filter text-blue-500 text-2xl"></i>
+            <span class="text-xl font-semibold text-gray-800 dark:text-gray-200"> Filtra Utenti </span>
+        </div>
+    </ng-template>
+
+    <div class="grid grid-cols-2 gap-4 p-4">
+
+        @for (filter of filters; track filter.label) {
+        <!-- Se il campo è una textarea, occupa tutta la riga -->
+        <div class="flex flex-col" [ngClass]="{'col-span-2': filter.op === 'textarea'}">
+            <label for={{filter.label}} class="font-semibold mb-1">{{filter.placeholder}}:</label>
+
+            @switch (filter.op) {
+            @case ("text") {
+            <input pInputText id={{filter.label}} class="p-inputtext w-full" [(ngModel)]="filter.value" />
+            }
+            @case ("select") {
+            <p-select id={{filter.label}} [options]="roles" [(ngModel)]="filter.value"
+                placeholder={{filter.placeholder}} class="w-full" appendTo="body">
+            </p-select>
+            }
+            @case ("date") {
+            <p-datepicker id={{filter.label}} [(ngModel)]="filter.value" [showIcon]="true" dateFormat="dd/mm/yy"
+                class="w-full" appendTo="body">
+            </p-datepicker>
+            }
+            @case ("textarea") {
+            <textarea id={{filter.label}} pInputTextarea [(ngModel)]="filter.value" class="w-full h-40 p-2"
+                placeholder="Descrivi il problema in dettaglio..."></textarea>
+            }
+            }
+
+        </div>
+        }
+
+    </div>
+
+    <ng-template #footer>
+        <div class="flex justify-end gap-4">
+            <p-button label="Annulla" icon="pi pi-times" [text]="true" severity="secondary"
+                (click)="displayFilterDialog = false" />
+            <p-button label="Filtra" icon="pi pi-check" severity="success" (click)="filterTicket()" />
+        </div>
+    </ng-template>
+</p-dialog>
+
+<p-toast></p-toast>

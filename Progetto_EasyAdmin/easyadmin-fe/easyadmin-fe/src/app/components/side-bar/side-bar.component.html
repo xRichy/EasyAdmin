@@ -1,0 +1,118 @@
+<!-- Sidebar -->
+<div id="sidebar" class="bg-gray-900 text-white p-4 w-64 flex flex-col h-[95%] justify-between rounded-2xl">
+    <!-- Header -->
+    @if(userRole === "superadmin"){
+    <div (click)="navigateTo('../dashboard')"
+        class="flex items-center justify-center space-x-2 p-3 bg-gray-300 rounded-lg cursor-pointer">
+
+        <img src="assets/logo.png" alt="EasyAdmin Logo" class="h-10 w-auto object-contain" />
+        <!--<span class="text-lg font-semibold">EasyAdmin</span>-->
+    </div>
+    }@else {
+    <div (click)="navigateTo('../asset')"
+        class="flex items-center justify-center space-x-2 p-3 bg-gray-300 rounded-lg cursor-pointer">
+
+        <img src="assets/logo.png" alt="EasyAdmin Logo" class="h-10 w-auto object-contain" />
+    </div>
+    }
+    <nav class="flex flex-col space-y-4 h-full mt-8 items-center">
+        <div (click)="navigateTo('../user')"
+            class="w-full flex flex-col items-center rounded-2xl text-white text-center cursor-pointer">
+
+            <div class="flex items-center gap-3 p-3 card">
+                <img [src]="user?.imageUrl" class="w-12 h-12 rounded-full shadow-md" />
+                <div class="flex flex-col text-left justify-center items-center">
+                    <span class="font-semibold text-gray-900 dark:text-white">{{ user?.name }} {{
+                        user?.surname }}</span>
+                    @if (user?.role) {
+                    <p-tag [value]="user?.role" [severity]="getSeverity(user.role)" [rounded]="true"></p-tag>
+                    }
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Menu -->
+        @if(userRole === "superadmin"){
+
+        <button (click)="navigateTo('../user')"
+            class="w-[90%] flex items-center space-x-2 p-3 rounded-2xl bg-gray-600 text-white text-center hover:bg-gray-700 hover:scale-105 transition-transform cursor-pointer">
+            <i class="pi pi-user"></i>
+            <span>Users</span>
+        </button>
+
+        <button (click)="navigateTo('../asset')"
+            class="w-[90%] flex items-center space-x-2 p-3 rounded-2xl bg-gray-600 text-white text-center hover:bg-gray-700 hover:scale-105 transition-transform cursor-pointer">
+            <i class="pi pi-database"></i>
+            <span>Assets</span>
+        </button>
+
+        <div class="relative w-[90%]">
+            <div (click)="navigateTo('../ticket')"
+                class="w-full flex justify-between items-center space-x-2 py-3 px-4 rounded-2xl bg-gray-600 text-white text-center hover:bg-gray-700 hover:scale-105 transition-transform cursor-pointer">
+                <div class="space-x-2 items-center text-center">
+                    <i class="pi pi-ticket"></i>
+                    <span>Tickets</span>
+                </div>
+                @if(areNotification){
+
+                <p-overlaybadge [value]="numberNotifications" badgeSize="small" severity="danger">
+                    <i class="pi pi-bell" style="font-size: 1.2rem"></i>
+                </p-overlaybadge>
+
+                }
+            </div>
+
+        </div>
+
+        <button (click)="logOut()"
+            class="w-[90%] flex items-center space-x-2 p-3 rounded-2xl bg-gray-600 text-white text-center hover:bg-gray-700 hover:scale-105 transition-transform cursor-pointer">
+            <i class="pi pi-sign-in"></i>
+            <span>Logout</span>
+        </button>
+
+        }@else{
+
+        <button (click)="navigateTo('../asset')"
+            class="w-[90%] flex items-center space-x-2 p-3 rounded-2xl bg-gray-600 text-white text-center hover:bg-gray-700 hover:scale-105 transition-transform cursor-pointer">
+            <i class="pi pi-database"></i>
+            <span>MyAssets</span>
+        </button>
+
+        <div class="relative w-[90%]">
+            <div (click)="navigateTo('../ticket')"
+                class="w-full flex justify-between items-center space-x-2 py-3 px-4 rounded-2xl bg-gray-600 text-white text-center hover:bg-gray-700 hover:scale-105 transition-transform cursor-pointer">
+                <div class="space-x-2 items-center text-center">
+                    <i class="pi pi-ticket"></i>
+                    <span>{{userRole === "admin"? "Tickets" :"MyTickets"}}</span>
+                </div>
+                @if(areNotification){
+
+                <p-overlaybadge [value]="numberNotifications" badgeSize="small" severity="danger">
+                    <i class="pi pi-bell" style="font-size: 1.2rem"></i>
+                </p-overlaybadge>
+
+                }
+            </div>
+
+        </div>
+
+        <button (click)="navigateTo('../user')"
+            class="w-[90%] flex items-center space-x-2 p-3 rounded-2xl bg-gray-600 text-white text-center hover:bg-gray-700 hover:scale-105 transition-transform cursor-pointer">
+            <i class="pi pi-user"></i>
+            <span>MyProfile</span>
+        </button>
+
+        <button (click)="logOut()"
+            class="w-[90%] flex items-center space-x-2 p-3 rounded-2xl bg-gray-600 text-white text-center hover:bg-gray-700 hover:scale-105 transition-transform cursor-pointer">
+            <i class="pi pi-sign-in"></i>
+            <span>Logout</span>
+        </button>
+
+        }
+    </nav>
+
+</div>
+
+<p-toast></p-toast>
